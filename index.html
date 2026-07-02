@@ -23,6 +23,8 @@
     --red: #C0392B;
     --red-bg: #FBEAE7;
     --amber-bg: #FFF6E1;
+    --teal: #146B5C;
+    --teal-bg: #E4F3EF;
     --shadow: 0 1px 2px rgba(30,25,10,.04), 0 6px 20px rgba(30,25,10,.06);
     --radius: 14px;
   }
@@ -66,12 +68,24 @@
 
   /* ---------- Stat cards ---------- */
   .stats{
-    display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px;
+    display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:22px;
   }
   .stat{
     background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
     padding:18px 20px; box-shadow:var(--shadow); position:relative; overflow:hidden;
   }
+  .stat.featured{
+    background:linear-gradient(180deg, var(--teal-bg) 0%, var(--surface) 65%);
+    border:1.5px solid var(--teal);
+    box-shadow:0 2px 4px rgba(20,107,92,.08), 0 10px 26px rgba(20,107,92,.14);
+  }
+  .stat.featured .value{color:var(--teal);}
+  .stat.featured .label{color:var(--teal);}
+  .stat .pct-badge{
+    font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:11px;
+    padding:2px 7px; border-radius:999px; background:var(--teal); color:#fff;
+  }
+  .stat .pct-badge.short{background:var(--corn);}
   .stat .label{
     font-size:11.5px; text-transform:uppercase; letter-spacing:.09em; color:var(--ink-muted);
     font-weight:600; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;
@@ -89,6 +103,7 @@
   #stat-camara .silo-fill{background:var(--ink-muted);}
   #stat-compra .silo-fill{background:var(--green);}
   #stat-estimado .silo-fill{background:var(--corn);}
+  #stat-facturacion .silo-fill{background:var(--teal);}
   #stat-pog .silo-fill{background:var(--navy);}
   .stat .foot{margin-top:8px; font-size:11.5px; color:var(--ink-muted);}
 
@@ -219,6 +234,13 @@
       <div class="silo"><div class="silo-fill" style="width:0%"></div></div>
       <div class="foot" id="v-estimado-diff">—</div>
     </div>
+    <div class="stat featured" id="stat-facturacion">
+      <div class="label">Facturación 26/27 <span class="pct-badge" id="fact-pct">—</span></div>
+      <div class="value" id="v-facturacion">—</div>
+      <div class="silo"><div class="silo-fill" style="width:0%"></div></div>
+      <div class="foot">26/27 + Estimado &middot; Objetivo 12.680 (gatillo venta temprana 75%)</div>
+    </div>
+
     <div class="stat" id="stat-pog">
       <div class="label">POG total</div>
       <div class="value" id="v-pog">—</div>
@@ -370,23 +392,33 @@ function updateCounts(rows){
   document.getElementById('c-estimated').textContent = DATA.filter(r=>(r.estimado||0)>0).length;
 }
 
+const OBJETIVO_FACTURACION = 12680; // Gatillo venta temprana 75%
+
 function updateStats(){
   const totCamara = DATA.reduce((s,r)=>s+(r.camara||0),0);
   const totCompra = DATA.reduce((s,r)=>s+(r.compra2627||0),0);
   const totEstimado = DATA.reduce((s,r)=>s+(r.estimado||0),0);
   const totPog = DATA.reduce((s,r)=>s+r.pog,0);
+  const totFacturacion = totCompra + totEstimado;
   const max = Math.max(totCamara, totCompra, totEstimado, totPog, 1);
 
   document.getElementById('v-camara').innerHTML = fmt(totCamara) + ' <small>bolsas</small>';
   document.getElementById('v-compra').innerHTML = fmt(totCompra) + ' <small>bolsas</small>';
   document.getElementById('v-estimado').innerHTML = fmt(totEstimado) + ' <small>bolsas</small>';
   document.getElementById('v-pog').innerHTML = fmt(totPog) + ' <small>bolsas</small>';
+  document.getElementById('v-facturacion').innerHTML = fmt(totFacturacion) + ' <small>bolsas</small>';
 
   document.querySelector('#stat-camara .silo-fill').style.width = (totCamara/max*100)+'%';
   document.querySelector('#stat-compra .silo-fill').style.width = (totCompra/max*100)+'%';
   document.querySelector('#stat-estimado .silo-fill').style.width = (totEstimado/max*100)+'%';
 
-  document.getElementById('v-estimado-diff').textContent = `26/27 + Estimado: ${fmt(totCompra + totEstimado)} bolsas`;
+  const pctObjetivo = totFacturacion / OBJETIVO_FACTURACION * 100;
+  const pctBadge = document.getElementById('fact-pct');
+  pctBadge.textContent = Math.round(pctObjetivo) + '% del objetivo';
+  pctBadge.classList.toggle('short', pctObjetivo < 100);
+  document.querySelector('#stat-facturacion .silo-fill').style.width = Math.min(pctObjetivo,100) + '%';
+
+  document.getElementById('v-estimado-diff').textContent = `26/27 + Estimado: ${fmt(totFacturacion)} bolsas`;
 
   document.getElementById('f-camara').textContent = fmt(totCamara);
   document.getElementById('f-compra').textContent = fmt(totCompra);
