@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terra Salto — Maíz 26/27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F5F2EA;
+    --surface: #FFFFFF;
+    --surface-2: #FBF9F4;
+    --ink: #232420;
+    --ink-muted: #6E6A5E;
+    --line: #E4DFD2;
+    --navy: #1B4F80;
+    --navy-deep: #123A61;
+    --corn: #E8A33D;
+    --corn-deep: #C6822198;
+    --green: #4C8C4A;
+    --green-bg: #EAF3E8;
+    --red: #C0392B;
+    --red-bg: #FBEAE7;
+    --amber-bg: #FFF6E1;
+    --shadow: 0 1px 2px rgba(30,25,10,.04), 0 6px 20px rgba(30,25,10,.06);
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 90% -10%, #FBF3E1 0%, transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding: 28px 32px 60px;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace; font-variant-numeric: tabular-nums;}
+  .wrap{max-width:1280px;margin:0 auto;}
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    gap:24px; margin-bottom:26px; flex-wrap:wrap;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--navy); font-weight:600;
+    display:flex; align-items:center; gap:8px; margin-bottom:6px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--corn);}
+  h1{
+    font-family:'Space Grotesk',sans-serif; font-weight:700;
+    font-size:clamp(26px,3vw,36px); margin:0; letter-spacing:-.01em;
+    color:var(--navy-deep);
+  }
+  h1 span{color:var(--corn);}
+  .subtitle{color:var(--ink-muted); font-size:14.5px; margin-top:6px; max-width:560px;}
+  .header-meta{
+    text-align:right; font-family:'IBM Plex Mono',monospace; font-size:12px;
+    color:var(--ink-muted); line-height:1.6;
+  }
+  .header-meta b{color:var(--ink);}
+
+  /* ---------- Stat cards ---------- */
+  .stats{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px;
+  }
+  .stat{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 20px; box-shadow:var(--shadow); position:relative; overflow:hidden;
+  }
+  .stat .label{
+    font-size:11.5px; text-transform:uppercase; letter-spacing:.09em; color:var(--ink-muted);
+    font-weight:600; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;
+  }
+  .stat .value{
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:30px; color:var(--navy-deep);
+    display:flex; align-items:baseline; gap:6px;
+  }
+  .stat .value small{font-family:'Inter'; font-weight:500; font-size:13px; color:var(--ink-muted);}
+  .stat .silo{
+    margin-top:12px; height:6px; border-radius:4px; background:var(--surface-2);
+    border:1px solid var(--line); overflow:hidden;
+  }
+  .stat .silo-fill{height:100%; border-radius:4px; transition:width .5s ease;}
+  #stat-camara .silo-fill{background:var(--ink-muted);}
+  #stat-compra .silo-fill{background:var(--green);}
+  #stat-estimado .silo-fill{background:var(--corn);}
+  #stat-pog .silo-fill{background:var(--navy);}
+  .stat .foot{margin-top:8px; font-size:11.5px; color:var(--ink-muted);}
+
+  /* ---------- Controls ---------- */
+  .controls{
+    display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap;
+  }
+  .search{
+    flex:1; min-width:220px; position:relative;
+  }
+  .search input{
+    width:100%; padding:10px 14px 10px 36px; border-radius:10px; border:1px solid var(--line);
+    background:var(--surface); font-family:'Inter'; font-size:14px; color:var(--ink);
+  }
+  .search input:focus{outline:2px solid var(--navy); outline-offset:1px;}
+  .search svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:.45;}
+  .toggle-group{display:flex; gap:8px; flex-wrap:wrap;}
+  .chip{
+    font-family:'Inter'; font-size:13px; font-weight:600; padding:9px 14px; border-radius:999px;
+    border:1px solid var(--line); background:var(--surface); color:var(--ink-muted); cursor:pointer;
+    transition:.15s; user-select:none; white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--navy);}
+  .chip.active{background:var(--navy); border-color:var(--navy); color:#fff;}
+  .chip .count{
+    display:inline-block; margin-left:6px; padding:1px 6px; border-radius:999px; font-size:11px;
+    background:rgba(0,0,0,.08);
+  }
+  .chip.active .count{background:rgba(255,255,255,.22);}
+  .btn-export{
+    font-family:'Inter'; font-size:13px; font-weight:600; padding:9px 16px; border-radius:10px;
+    border:1px solid var(--navy); background:var(--navy); color:#fff; cursor:pointer; transition:.15s;
+    display:flex; align-items:center; gap:6px;
+  }
+  .btn-export:hover{background:var(--navy-deep);}
+
+  /* ---------- Table ---------- */
+  .table-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  .table-scroll{overflow-x:auto;}
+  table{width:100%; border-collapse:collapse; font-size:13.5px; min-width:920px;}
+  thead th{
+    position:sticky; top:0; background:var(--navy); color:#fff; z-index:2;
+    font-family:'Inter'; font-weight:600; font-size:11.5px; text-transform:uppercase;
+    letter-spacing:.05em; padding:12px 10px; text-align:right; cursor:pointer; user-select:none;
+    white-space:nowrap; border-right:1px solid rgba(255,255,255,.08);
+  }
+  thead th:first-child{text-align:left; position:sticky; left:0; z-index:3;}
+  thead th.sub{background:var(--navy-deep); font-size:10px; letter-spacing:.03em; opacity:.85;}
+  thead th .arrow{font-size:10px; margin-left:3px; opacity:.7;}
+  thead tr.group th{background:var(--navy-deep); font-size:10px; text-align:center; padding:6px;}
+  tbody tr{border-bottom:1px solid var(--line); transition:background .12s;}
+  tbody tr:hover{background:var(--surface-2);}
+  tbody tr.pending{background:var(--amber-bg);}
+  tbody tr.pending:hover{background:#FBEFD1;}
+  td{padding:9px 10px; text-align:right; white-space:nowrap;}
+  td.name{
+    text-align:left; font-weight:600; color:var(--ink); position:sticky; left:0;
+    background:inherit; max-width:240px; overflow:hidden; text-overflow:ellipsis;
+  }
+  tbody tr:not(.pending) td.name{background:var(--surface);}
+  tbody tr:not(.pending):hover td.name{background:var(--surface-2);}
+  td.muted{color:var(--ink-muted);}
+  td.zero{color:#C9C4B4;}
+  .badge{
+    font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:999px;
+    text-transform:uppercase; letter-spacing:.04em;
+  }
+  .badge.ok{background:var(--green-bg); color:var(--green);}
+  .badge.pending{background:var(--red-bg); color:var(--red);}
+  td.est input{
+    width:76px; text-align:right; padding:6px 8px; border-radius:7px; border:1.5px solid #E3C583;
+    background:var(--amber-bg); font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink);
+    font-weight:600;
+  }
+  td.est input:focus{outline:2px solid var(--corn); outline-offset:1px; background:#fff;}
+  td.pog{font-weight:700; color:var(--navy-deep); font-family:'IBM Plex Mono',monospace;}
+  tfoot td{
+    padding:14px 10px; font-weight:700; background:var(--surface-2); border-top:2px solid var(--navy);
+    position:sticky; bottom:0; font-family:'IBM Plex Mono',monospace;
+  }
+  tfoot td.name{background:var(--surface-2);}
+
+  footer{
+    margin-top:18px; text-align:center; font-size:12px; color:var(--ink-muted);
+    font-family:'IBM Plex Mono',monospace;
+  }
+
+  @media (max-width:900px){
+    .stats{grid-template-columns:repeat(2,1fr);}
+    body{padding:18px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="eyebrow"><span class="dot"></span>Terra Salto SRL · E00014</div>
+      <h1>Terra Salto — Maíz <span>26/27</span></h1>
+      <div class="subtitle">Venta actual y estimación de campaña por cliente. Editá la columna Estimado para actualizar los totales y el POG en vivo.</div>
+    </div>
+    <div class="header-meta">
+      <div><b id="meta-clients">—</b> clientes</div>
+      <div id="meta-date"></div>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat" id="stat-camara">
+      <div class="label">Cámara</div>
+      <div class="value" id="v-camara">—</div>
+      <div class="silo"><div class="silo-fill" style="width:0%"></div></div>
+      <div class="foot">Físico ya depositado</div>
+    </div>
+    <div class="stat" id="stat-compra">
+      <div class="label">Compra 26/27</div>
+      <div class="value" id="v-compra">—</div>
+      <div class="silo"><div class="silo-fill" style="width:0%"></div></div>
+      <div class="foot">Confirmado esta campaña</div>
+    </div>
+    <div class="stat" id="stat-estimado">
+      <div class="label">Estimado <span style="font-weight:400">(editable)</span></div>
+      <div class="value" id="v-estimado">—</div>
+      <div class="silo"><div class="silo-fill" style="width:0%"></div></div>
+      <div class="foot" id="v-estimado-diff">—</div>
+    </div>
+    <div class="stat" id="stat-pog">
+      <div class="label">POG total</div>
+      <div class="value" id="v-pog">—</div>
+      <div class="silo"><div class="silo-fill" style="width:100%"></div></div>
+      <div class="foot">Cámara + 26/27 + Estimado</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Buscar cliente...">
+    </div>
+    <div class="toggle-group">
+      <div class="chip active" data-filter="all">Todos <span class="count" id="c-all">0</span></div>
+      <div class="chip" data-filter="pending">Sin compra 26/27 <span class="count" id="c-pending">0</span></div>
+      <div class="chip" data-filter="bought">Ya compraron <span class="count" id="c-bought">0</span></div>
+      <div class="chip" data-filter="estimated">Con estimado cargado <span class="count" id="c-estimated">0</span></div>
+    </div>
+    <button class="btn-export" id="export-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg>
+      Exportar CSV
+    </button>
+  </div>
+
+  <div class="table-card">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr class="group">
+            <th style="text-align:left"></th>
+            <th colspan="6">Histórico de compra</th>
+            <th colspan="2">Campaña 26/27</th>
+            <th colspan="2"></th>
+          </tr>
+          <tr id="head-row">
+            <th data-key="cliente" style="text-align:left">Cliente</th>
+            <th data-key="y2021" class="sub">20-21</th>
+            <th data-key="y2122" class="sub">21/22</th>
+            <th data-key="y2223" class="sub">22-23</th>
+            <th data-key="y2324" class="sub">23/24</th>
+            <th data-key="y2425" class="sub">24/25</th>
+            <th data-key="y2526" class="sub">25/26</th>
+            <th data-key="camara">Cámara</th>
+            <th data-key="compra2627">26/27</th>
+            <th data-key="estimado">Estimado</th>
+            <th data-key="pog">POG</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+        <tfoot>
+          <tr>
+            <td class="name">Total general</td>
+            <td colspan="6"></td>
+            <td class="mono" id="f-camara">—</td>
+            <td class="mono" id="f-compra">—</td>
+            <td class="mono" id="f-estimado">—</td>
+            <td class="mono" id="f-pog">—</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <footer>Terra Salto SRL &middot; Maíz 26/27 &middot; generado para reunión de campaña</footer>
+</div>
+
+<script>
+const DATA = [{"cliente": "AGRALITY S.A", "y2021": 39, "y2122": 303, "y2223": 0, "y2324": 0, "y2425": 68, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "AGROFERT ARGENTINA SA", "y2021": 301, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "AGROGANADERA TM", "y2021": 0, "y2122": 86, "y2223": 97, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 3, "compra2627": 0, "estimado": 0, "pog": 3}, {"cliente": "AGRONOBLE SA", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 265, "camara": 0, "compra2627": 0, "estimado": 200, "pog": 200}, {"cliente": "AGRONASAJA SA", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 700, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "AGROPECUARIA 3 QUINTALES S.R.L", "y2021": 92, "y2122": 152, "y2223": 200, "y2324": 50, "y2425": 135, "y2526": 61, "camara": 0, "compra2627": 0, "estimado": 100, "pog": 100}, {"cliente": "AGROPECUARIA LA LUCIA S A", "y2021": 767, "y2122": 1207, "y2223": 1373, "y2324": 903, "y2425": 1366, "y2526": 1367, "camara": 55, "compra2627": 1289, "estimado": 0, "pog": 1344}, {"cliente": "AGROPECUARIA LAS PRADERAS", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 80, "estimado": 0, "pog": 80}, {"cliente": "AGROPECUARIA LOS PLATANOS S.A", "y2021": 30, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 21, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "AGROPECUARIA PLAZIBAT", "y2021": 50, "y2122": 80, "y2223": 78, "y2324": 0, "y2425": 0, "y2526": 134, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "AGROPECUARIA TACUARI S A", "y2021": 103, "y2122": 65, "y2223": 107, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "AGROPORT SOCIEDAD ANONIMA COMERCIAL", "y2021": 748, "y2122": 830, "y2223": 629, "y2324": 594, "y2425": 710, "y2526": 450, "camara": 30, "compra2627": 452, "estimado": 0, "pog": 482}, {"cliente": "AGROTAL S.A.", "y2021": 523, "y2122": 650, "y2223": 487, "y2324": 270, "y2425": 340, "y2526": 290, "camara": 0, "compra2627": 410, "estimado": 0, "pog": 410}, {"cliente": "ALBERTO FARBO SRL", "y2021": 21, "y2122": 53, "y2223": 40, "y2324": 0, "y2425": 0, "y2526": 30, "camara": 0, "compra2627": 0, "estimado": 50, "pog": 50}, {"cliente": "ANDRIOLI NORBERTO DISERIO", "y2021": 28, "y2122": 43, "y2223": 73, "y2324": 61, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 50, "pog": 50}, {"cliente": "APRILES X5", "y2021": 0, "y2122": 296, "y2223": 0, "y2324": 116, "y2425": 176, "y2526": 316, "camara": 9, "compra2627": 273, "estimado": 0, "pog": 282}, {"cliente": "ARIAS SEBASTIAN", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 21, "estimado": 0, "pog": 21}, {"cliente": "AVITEC SRL", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 80, "y2425": 187, "y2526": 0, "camara": 0, "compra2627": 200, "estimado": 0, "pog": 200}, {"cliente": "AZUL JACARANDA", "y2021": 0, "y2122": 1050, "y2223": 830, "y2324": 820, "y2425": -820, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "BALAGUER MARCELO", "y2021": 0, "y2122": 151, "y2223": 64, "y2324": 0, "y2425": 101, "y2526": 121, "camara": 0, "compra2627": 140, "estimado": 0, "pog": 140}, {"cliente": "BACCINELLI RUBEN O", "y2021": 23, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 101, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "BACCINELLI OMAR", "y2021": 0, "y2122": 35, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "BALDILLOU JUAN", "y2021": 0, "y2122": 0, "y2223": 32, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 40, "estimado": 0, "pog": 40}, {"cliente": "BERMOLI SA", "y2021": 107, "y2122": 70, "y2223": 105, "y2324": 101, "y2425": 0, "y2526": 101, "camara": 0, "compra2627": 101, "estimado": 0, "pog": 101}, {"cliente": "BORRO SH", "y2021": 0, "y2122": 50, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "BOUVIER DANIEL Y MARCELO", "y2021": 0, "y2122": 0, "y2223": 13, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "BOUVIER GERMAN CLAUDIO", "y2021": 85, "y2122": 128, "y2223": 83, "y2324": 61, "y2425": 120, "y2526": 156, "camara": 22, "compra2627": 207, "estimado": 0, "pog": 229}, {"cliente": "BOUVIER MARTHA CARMEN", "y2021": 95, "y2122": 108, "y2223": 90, "y2324": 31, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "BRUFAL ROBERTO JUAN Y BRUFAL RICARDO JOSE", "y2021": 61, "y2122": 40, "y2223": 58, "y2324": 0, "y2425": 50, "y2526": 61, "camara": 0, "compra2627": 0, "estimado": 50, "pog": 50}, {"cliente": "CAMPAGNUCCI MARIO", "y2021": 0, "y2122": 0, "y2223": 70, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "CAMPO 21.COM SA", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 110, "y2526": 147, "camara": 0, "compra2627": 200, "estimado": 0, "pog": 200}, {"cliente": "CAMPO REGUE SA", "y2021": 101, "y2122": 110, "y2223": 77, "y2324": 61, "y2425": 70, "y2526": 61, "camara": 6, "compra2627": 50, "estimado": 0, "pog": 56}, {"cliente": "CARDINALI HECTOR", "y2021": 50, "y2122": 66, "y2223": 52, "y2324": 42, "y2425": 90, "y2526": 80, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "CATTA RAUL", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 120, "estimado": 0, "pog": 120}, {"cliente": "CELLERE SA", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 301, "y2526": 220, "camara": 0, "compra2627": 250, "estimado": 0, "pog": 250}, {"cliente": "CINGOLANI GABRIEL HERNAN", "y2021": 200, "y2122": 200, "y2223": 170, "y2324": 180, "y2425": 188, "y2526": 140, "camara": 0, "compra2627": 120, "estimado": 0, "pog": 120}, {"cliente": "CIRACO GUILLERMO JESUS", "y2021": 60, "y2122": 80, "y2223": 180, "y2324": 151, "y2425": 160, "y2526": 152, "camara": 0, "compra2627": 101, "estimado": 0, "pog": 101}, {"cliente": "COCITTO", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 50, "camara": 0, "compra2627": 0, "estimado": 50, "pog": 50}, {"cliente": "COLOMBINI MARCELO JOSE", "y2021": 20, "y2122": 40, "y2223": 52, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "COMERCIAL LAS PALMAS", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 101, "estimado": 0, "pog": 101}, {"cliente": "CONARECO", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 90, "camara": 0, "compra2627": 0, "estimado": 30, "pog": 30}, {"cliente": "CONTIGIANI LEONARDO, JUAN  Y FELIPE", "y2021": 220, "y2122": 180, "y2223": 54, "y2324": 40, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "CORESKY GUSTAVO Y ALEJANDRO SH", "y2021": 111, "y2122": 144, "y2223": 50, "y2324": 84, "y2425": 151, "y2526": 125, "camara": 0, "compra2627": 60, "estimado": 40, "pog": 100}, {"cliente": "COSTANTINI GUILLERMO DANIEL", "y2021": 77, "y2122": 124, "y2223": 37, "y2324": 31, "y2425": 50, "y2526": 48, "camara": 24, "compra2627": 71, "estimado": 0, "pog": 95}, {"cliente": "COSTANTINI GUSTAVO", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 30, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 40, "estimado": 0, "pog": 40}, {"cliente": "COSTANTINI HORACIO JUAN", "y2021": 77, "y2122": 124, "y2223": 36, "y2324": 31, "y2425": 50, "y2526": 48, "camara": 0, "compra2627": 70, "estimado": 0, "pog": 70}, {"cliente": "COSTANTINI JOSE CARLOS", "y2021": 77, "y2122": 124, "y2223": 36, "y2324": 31, "y2425": 50, "y2526": 48, "camara": 0, "compra2627": 70, "estimado": 0, "pog": 70}, {"cliente": "COSTANTINI LUIS ALBERTO", "y2021": 65, "y2122": 106, "y2223": 24, "y2324": 31, "y2425": 50, "y2526": 38, "camara": 0, "compra2627": 70, "estimado": 0, "pog": 70}, {"cliente": "COSTANTINI RICARDO ALDO", "y2021": 77, "y2122": 123, "y2223": 36, "y2324": 31, "y2425": 50, "y2526": 48, "camara": 0, "compra2627": 100, "estimado": 0, "pog": 100}, {"cliente": "COUX MARIA ESTER", "y2021": 0, "y2122": 0, "y2223": 40, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "DESIMONE - LATORRE", "y2021": 0, "y2122": 67, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "DI STILIO RICARDO", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 88, "y2526": 30, "camara": 1, "compra2627": 0, "estimado": 0, "pog": 1}, {"cliente": "DAGRA SH", "y2021": 0, "y2122": 21, "y2223": 50, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "DON FIDEL S A", "y2021": 170, "y2122": 147, "y2223": 184, "y2324": 188, "y2425": 283, "y2526": 185, "camara": 0, "compra2627": 170, "estimado": 0, "pog": 170}, {"cliente": "DON PLAZI", "y2021": 0, "y2122": 61, "y2223": 81, "y2324": 61, "y2425": 61, "y2526": 66, "camara": 0, "compra2627": 58, "estimado": 0, "pog": 58}, {"cliente": "ESPERANZA GUILLERMO Y ESPERANZA SANTIAGO", "y2021": 0, "y2122": 80, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "ESTABLECIMIENTO DOÑA SARA", "y2021": 0, "y2122": 46, "y2223": 30, "y2324": 0, "y2425": 101, "y2526": 80, "camara": 0, "compra2627": 0, "estimado": 40, "pog": 40}, {"cliente": "ESTRUGAMOU ERNESTO ANDRES", "y2021": 160, "y2122": 115, "y2223": 98, "y2324": 50, "y2425": 101, "y2526": 0, "camara": 24, "compra2627": 0, "estimado": 50, "pog": 74}, {"cliente": "ESTRUGAMOU GUILLERMO", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 50, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "FAUSTINO ORTELLI E HIJOS S A", "y2021": 164, "y2122": 140, "y2223": 105, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "FORCAT JUAN JOSE Y FORCAT LIDIA BEA", "y2021": 170, "y2122": 101, "y2223": 70, "y2324": 0, "y2425": 0, "y2526": 100, "camara": 0, "compra2627": 205, "estimado": 0, "pog": 205}, {"cliente": "FORCAT SANTIAGO H, ROBERTO Y STERPE", "y2021": 183, "y2122": 151, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 222, "camara": 0, "compra2627": 80, "estimado": 0, "pog": 80}, {"cliente": "FRABONI ALDO UBALDO", "y2021": 1, "y2122": 0, "y2223": 36, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "FRABONI DIEGO U Y FRABONI MARIA", "y2021": 21, "y2122": 34, "y2223": 25, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 30, "pog": 30}, {"cliente": "FRAZZI OSCAR", "y2021": 0, "y2122": 75, "y2223": 101, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "FUNARI JOSE", "y2021": 0, "y2122": 0, "y2223": 50, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "GHIOZZI ALBERTO", "y2021": 80, "y2122": 61, "y2223": 50, "y2324": 31, "y2425": 50, "y2526": 61, "camara": 0, "compra2627": 60, "estimado": 0, "pog": 60}, {"cliente": "HIJOS DE HUGO ORTELLI SA", "y2021": 68, "y2122": 60, "y2223": 105, "y2324": 0, "y2425": 160, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "ISACAR SOCIEDAD ANONIMA", "y2021": 170, "y2122": 121, "y2223": 151, "y2324": 153, "y2425": 0, "y2526": 185, "camara": 28, "compra2627": 170, "estimado": 0, "pog": 198}, {"cliente": "LA FAUSTINA ", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 200, "camara": 13, "compra2627": 93, "estimado": 0, "pog": 106}, {"cliente": "LA MELGA SA", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 186, "estimado": 0, "pog": 186}, {"cliente": "LACROZE ROSA Y ORTIZ BASUALDO PABLO", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 43, "y2425": 242, "y2526": 333, "camara": 0, "compra2627": 299, "estimado": 0, "pog": 299}, {"cliente": "LAGUNA EL ÑANDU SA", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 45, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "LAPADU DANILO", "y2021": 0, "y2122": 75, "y2223": 0, "y2324": 0, "y2425": 55, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "LAS MARIA TERESAS", "y2021": 0, "y2122": 173, "y2223": 170, "y2324": 146, "y2425": 195, "y2526": 216, "camara": 0, "compra2627": 200, "estimado": 0, "pog": 200}, {"cliente": "LAURO O ANGELLOTTI Y MARIA I R", "y2021": 61, "y2122": 61, "y2223": 0, "y2324": 54, "y2425": 0, "y2526": 57, "camara": 0, "compra2627": 0, "estimado": 50, "pog": 50}, {"cliente": "LOS OLMOS SRL", "y2021": 51, "y2122": 50, "y2223": 58, "y2324": 101, "y2425": 101, "y2526": 115, "camara": 0, "compra2627": 170, "estimado": 0, "pog": 170}, {"cliente": "LOVICH MARIO Y ANTONIO/LOVICH AGOSTINI ", "y2021": 102, "y2122": 110, "y2223": 115, "y2324": 120, "y2425": 116, "y2526": 130, "camara": 0, "compra2627": 101, "estimado": 0, "pog": 101}, {"cliente": "MARCOS RAPOLA SH", "y2021": 90, "y2122": 36, "y2223": 82, "y2324": 0, "y2425": 70, "y2526": 86, "camara": 0, "compra2627": 0, "estimado": 40, "pog": 40}, {"cliente": "MANALE", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 67, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "MARGINEDA JOSE JAIME", "y2021": 0, "y2122": 168, "y2223": 125, "y2324": 207, "y2425": 164, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "MARGINEDA JOSE MARTIN", "y2021": 0, "y2122": 0, "y2223": 125, "y2324": 208, "y2425": 144, "y2526": 310, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "MARTIN SERGIO ", "y2021": 0, "y2122": 26, "y2223": 101, "y2324": 0, "y2425": 101, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "MARTIN SERGIO Y OMAR", "y2021": 0, "y2122": 61, "y2223": 76, "y2324": 25, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "MASSI HECTOR ANGEL", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 70, "camara": 0, "compra2627": 60, "estimado": 0, "pog": 60}, {"cliente": "MASSI HECTOR CRISTIAN", "y2021": 0, "y2122": 0, "y2223": 107, "y2324": 106, "y2425": 97, "y2526": 60, "camara": 0, "compra2627": 45, "estimado": 0, "pog": 45}, {"cliente": "MAZZA ROBERTO", "y2021": 35, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 45, "y2526": 0, "camara": 0, "compra2627": 70, "estimado": 0, "pog": 70}, {"cliente": "MELLA RAUL OMAR", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "MERCE EDUARDO JOSE", "y2021": 97, "y2122": 50, "y2223": 60, "y2324": 61, "y2425": 62, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "MERCE EMERSON JAVIER", "y2021": 72, "y2122": 100, "y2223": 130, "y2324": 156, "y2425": 210, "y2526": 120, "camara": 0, "compra2627": 200, "estimado": 0, "pog": 200}, {"cliente": "MERCE ROBERTO CARLOS", "y2021": 98, "y2122": 100, "y2223": 60, "y2324": 63, "y2425": 65, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "MORETTINI MAXIMILIANO EDUARDO", "y2021": 153, "y2122": 130, "y2223": 195, "y2324": 169, "y2425": 200, "y2526": 184, "camara": 52, "compra2627": 0, "estimado": 100, "pog": 152}, {"cliente": "MORETTINI MIGUEL ANGEL", "y2021": 0, "y2122": 72, "y2223": 54, "y2324": 0, "y2425": 0, "y2526": 130, "camara": 0, "compra2627": 69, "estimado": 0, "pog": 69}, {"cliente": "NAIQUEL SA", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 82, "y2425": 140, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 50, "pog": 50}, {"cliente": "NAVARRINE ROSANA Y GUSTAVO", "y2021": 40, "y2122": 61, "y2223": 76, "y2324": 63, "y2425": 0, "y2526": 50, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "ORSINI JULIO OSCAR", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 40, "camara": 0, "compra2627": 43, "estimado": 0, "pog": 43}, {"cliente": "ORTEAGRO S.A.", "y2021": 175, "y2122": 280, "y2223": 0, "y2324": 160, "y2425": 200, "y2526": 310, "camara": 0, "compra2627": 240, "estimado": 0, "pog": 240}, {"cliente": "ORTELLI AGROPECUARIA SA", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 450, "camara": 0, "compra2627": 100, "estimado": 0, "pog": 100}, {"cliente": "PASO JUAN SA", "y2021": 0, "y2122": 0, "y2223": 885, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "PELAGALLI RICARDO", "y2021": 105, "y2122": 135, "y2223": 240, "y2324": 0, "y2425": 165, "y2526": 159, "camara": 31, "compra2627": 136, "estimado": 0, "pog": 167}, {"cliente": "PERSEM SRL", "y2021": 75, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "PINO NESTOR EDUARDO", "y2021": 580, "y2122": 250, "y2223": 195, "y2324": 0, "y2425": 254, "y2526": 301, "camara": 100, "compra2627": 0, "estimado": 400, "pog": 500}, {"cliente": "PLAZIBAT AGRIDAR SA", "y2021": 50, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 58, "estimado": 0, "pog": 58}, {"cliente": "PRETINI ARACELI RAQUEL", "y2021": 0, "y2122": 102, "y2223": 0, "y2324": 120, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 21, "estimado": 0, "pog": 21}, {"cliente": "PRETINI MARCELO", "y2021": 0, "y2122": 102, "y2223": 0, "y2324": 220, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "PROTOIL SA", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 93, "y2526": 50, "camara": 0, "compra2627": 0, "estimado": 150, "pog": 150}, {"cliente": "PUESTO VIEJO", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 200, "estimado": 0, "pog": 200}, {"cliente": "RAICES / LOB", "y2021": 180, "y2122": 242, "y2223": 315, "y2324": 471, "y2425": 373, "y2526": 396, "camara": 0, "compra2627": 531, "estimado": 0, "pog": 531}, {"cliente": "RAMOS MARIO Y CARLOS", "y2021": 215, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "RAMOS MARIO", "y2021": 0, "y2122": 220, "y2223": 255, "y2324": 240, "y2425": 101, "y2526": 230, "camara": 70, "compra2627": 160, "estimado": 0, "pog": 230}, {"cliente": "RAMOS CARLOS", "y2021": 0, "y2122": 103, "y2223": 110, "y2324": 20, "y2425": 50, "y2526": 101, "camara": 0, "compra2627": 101, "estimado": 0, "pog": 101}, {"cliente": "RAPATTONI HECTOR Y GALANTE RICARDO", "y2021": 50, "y2122": 61, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "ROCHE HUGO", "y2021": 0, "y2122": 35, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "RSB GROUP AGROPECUARIA S.A.", "y2021": 50, "y2122": 65, "y2223": 50, "y2324": 50, "y2425": 50, "y2526": 80, "camara": 80, "compra2627": 0, "estimado": 0, "pog": 80}, {"cliente": "SAETTONE JORGE ALBERTO", "y2021": 270, "y2122": 226, "y2223": 182, "y2324": 200, "y2425": 153, "y2526": 209, "camara": 0, "compra2627": 0, "estimado": 100, "pog": 100}, {"cliente": "SALVO MARIA DEL CARMEN", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 30, "y2526": 40, "camara": 0, "compra2627": 40, "estimado": 0, "pog": 40}, {"cliente": "SAN PATRICIO SA", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 110, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "SANPA SEMILLAS SA", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 161, "y2425": 40, "y2526": 135, "camara": 9, "compra2627": 0, "estimado": 0, "pog": 9}, {"cliente": "SAURET AZUL", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 66, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "SAURET JUAN GREGORIO", "y2021": 1, "y2122": 30, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "SEGADE ARTURO E Y EDGARDO D", "y2021": 50, "y2122": 101, "y2223": 120, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "SERRA GUSTAVO", "y2021": 80, "y2122": 61, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "SERRA LINO", "y2021": 0, "y2122": 40, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "SERRANI CARLOS ALBERTO", "y2021": 40, "y2122": 52, "y2223": 70, "y2324": 70, "y2425": 88, "y2526": 62, "camara": 0, "compra2627": 60, "estimado": 0, "pog": 60}, {"cliente": "SERRANI PABLO", "y2021": 0, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 101, "estimado": 0, "pog": 101}, {"cliente": "SILVINA GYM SRL", "y2021": 0, "y2122": 54, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 70, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "SKEJIC FERNANDO GABRIEL", "y2021": 50, "y2122": 61, "y2223": 0, "y2324": 25, "y2425": 30, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}, {"cliente": "SUCESION DE ARNAU LEONARDO JAVIER", "y2021": 50, "y2122": 140, "y2223": 93, "y2324": 0, "y2425": 120, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 50, "pog": 50}, {"cliente": "SUSANA RAFART DE PAOLUCCI", "y2021": 30, "y2122": 24, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 20, "pog": 20}, {"cliente": "TADEI GUSTAVO ARIEL", "y2021": 84, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 50, "pog": 50}, {"cliente": "TERRA SALTO SRL", "y2021": 781, "y2122": 972, "y2223": 1348, "y2324": 808, "y2425": 826, "y2526": 1807, "camara": 0, "compra2627": 352, "estimado": 0, "pog": 352}, {"cliente": "ZELJKOVICH IVAN", "y2021": 65, "y2122": 0, "y2223": 0, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 40, "pog": 40}, {"cliente": "ZOOTROPE SA", "y2021": 0, "y2122": 0, "y2223": 76, "y2324": 0, "y2425": 0, "y2526": 0, "camara": 0, "compra2627": 0, "estimado": 0, "pog": 0}];
+
+let state = {
+  filter: 'all',
+  search: '',
+  sortKey: null,
+  sortDir: 1,
+};
+
+const fmt = n => Math.round(n).toLocaleString('es-AR');
+
+function computeRow(r){
+  r.pog = (r.camara||0) + (r.compra2627||0) + (r.estimado||0);
+  return r;
+}
+DATA.forEach(computeRow);
+
+document.getElementById('meta-clients').textContent = DATA.length;
+document.getElementById('meta-date').textContent = new Date().toLocaleDateString('es-AR', {day:'2-digit', month:'long', year:'numeric'});
+
+function getFiltered(){
+  let rows = DATA;
+  if(state.search.trim()){
+    const q = state.search.trim().toUpperCase();
+    rows = rows.filter(r => r.cliente.toUpperCase().includes(q));
+  }
+  if(state.filter === 'pending') rows = rows.filter(r => (r.compra2627||0) === 0);
+  if(state.filter === 'bought') rows = rows.filter(r => (r.compra2627||0) > 0);
+  if(state.filter === 'estimated') rows = rows.filter(r => (r.estimado||0) > 0);
+  if(state.sortKey){
+    rows = [...rows].sort((a,b)=>{
+      const va = a[state.sortKey], vb = b[state.sortKey];
+      if(typeof va === 'string') return va.localeCompare(vb) * state.sortDir;
+      return ((va||0) - (vb||0)) * state.sortDir;
+    });
+  }
+  return rows;
+}
+
+function cell(val, extraClass=''){
+  if(!val) return `<td class="zero ${extraClass}">–</td>`;
+  return `<td class="muted ${extraClass}">${fmt(val)}</td>`;
+}
+
+function render(){
+  const rows = getFiltered();
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = rows.map((r, i) => {
+    const idx = DATA.indexOf(r);
+    const pending = (r.compra2627||0) === 0;
+    return `<tr class="${pending?'pending':''}" data-idx="${idx}">
+      <td class="name" title="${r.cliente}">${r.cliente}</td>
+      ${cell(r.y2021)}${cell(r.y2122)}${cell(r.y2223)}${cell(r.y2324)}${cell(r.y2425)}${cell(r.y2526)}
+      ${cell(r.camara)}
+      <td class="${r.compra2627?'muted':'zero'}">${r.compra2627?fmt(r.compra2627):'–'}</td>
+      <td class="est"><input type="number" min="0" step="1" value="${r.estimado||''}" placeholder="0" data-idx="${idx}"></td>
+      <td class="pog">${fmt(r.pog)}</td>
+    </tr>`;
+  }).join('');
+
+  tbody.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', e => {
+      const idx = +e.target.dataset.idx;
+      const val = parseFloat(e.target.value) || 0;
+      DATA[idx].estimado = val;
+      computeRow(DATA[idx]);
+      const tr = e.target.closest('tr');
+      tr.querySelector('.pog').textContent = fmt(DATA[idx].pog);
+      updateStats();
+      updateCounts();
+    });
+  });
+
+  updateCounts(rows);
+}
+
+function updateCounts(rows){
+  document.getElementById('c-all').textContent = DATA.length;
+  document.getElementById('c-pending').textContent = DATA.filter(r=>(r.compra2627||0)===0).length;
+  document.getElementById('c-bought').textContent = DATA.filter(r=>(r.compra2627||0)>0).length;
+  document.getElementById('c-estimated').textContent = DATA.filter(r=>(r.estimado||0)>0).length;
+}
+
+function updateStats(){
+  const totCamara = DATA.reduce((s,r)=>s+(r.camara||0),0);
+  const totCompra = DATA.reduce((s,r)=>s+(r.compra2627||0),0);
+  const totEstimado = DATA.reduce((s,r)=>s+(r.estimado||0),0);
+  const totPog = DATA.reduce((s,r)=>s+r.pog,0);
+  const max = Math.max(totCamara, totCompra, totEstimado, totPog, 1);
+
+  document.getElementById('v-camara').innerHTML = fmt(totCamara) + ' <small>bolsas</small>';
+  document.getElementById('v-compra').innerHTML = fmt(totCompra) + ' <small>bolsas</small>';
+  document.getElementById('v-estimado').innerHTML = fmt(totEstimado) + ' <small>bolsas</small>';
+  document.getElementById('v-pog').innerHTML = fmt(totPog) + ' <small>bolsas</small>';
+
+  document.querySelector('#stat-camara .silo-fill').style.width = (totCamara/max*100)+'%';
+  document.querySelector('#stat-compra .silo-fill').style.width = (totCompra/max*100)+'%';
+  document.querySelector('#stat-estimado .silo-fill').style.width = (totEstimado/max*100)+'%';
+
+  document.getElementById('v-estimado-diff').textContent = `26/27 + Estimado: ${fmt(totCompra + totEstimado)} bolsas`;
+
+  document.getElementById('f-camara').textContent = fmt(totCamara);
+  document.getElementById('f-compra').textContent = fmt(totCompra);
+  document.getElementById('f-estimado').textContent = fmt(totEstimado);
+  document.getElementById('f-pog').textContent = fmt(totPog);
+}
+
+document.getElementById('search').addEventListener('input', e => {
+  state.search = e.target.value;
+  render();
+});
+
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    state.filter = chip.dataset.filter;
+    render();
+  });
+});
+
+document.querySelectorAll('#head-row th[data-key]').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.key;
+    if(state.sortKey === key) state.sortDir *= -1;
+    else { state.sortKey = key; state.sortDir = 1; }
+    render();
+  });
+});
+
+document.getElementById('export-btn').addEventListener('click', () => {
+  const headers = ['Cliente','20-21','21/22','22-23','23/24','24/25','25/26','Camara','26/27','Estimado','POG'];
+  const lines = [headers.join(';')];
+  DATA.forEach(r => {
+    lines.push([r.cliente,r.y2021,r.y2122,r.y2223,r.y2324,r.y2425,r.y2526,r.camara,r.compra2627,r.estimado,r.pog].join(';'));
+  });
+  lines.push(['Total general',
+    DATA.reduce((s,r)=>s+(r.y2021||0),0),
+    DATA.reduce((s,r)=>s+(r.y2122||0),0),
+    DATA.reduce((s,r)=>s+(r.y2223||0),0),
+    DATA.reduce((s,r)=>s+(r.y2324||0),0),
+    DATA.reduce((s,r)=>s+(r.y2425||0),0),
+    DATA.reduce((s,r)=>s+(r.y2526||0),0),
+    DATA.reduce((s,r)=>s+(r.camara||0),0),
+    DATA.reduce((s,r)=>s+(r.compra2627||0),0),
+    DATA.reduce((s,r)=>s+(r.estimado||0),0),
+    DATA.reduce((s,r)=>s+r.pog,0)
+  ].join(';'));
+  const blob = new Blob(['\ufeff'+lines.join('\n')], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'reunion_pimpe_maiz_2627.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+updateStats();
+render();
+</script>
+</body>
+</html>
